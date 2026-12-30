@@ -11,7 +11,7 @@ from rl_common import TRAIN, make
 
 torch.set_num_threads(2)
 N, ITER = 128, int(sys.argv[1]) if len(sys.argv) > 1 else 150
-OUT.mkdir(exist_ok=True)
+OUT.mkdir(exist_ok=True, parents=True)
 for seed in range(3):
     t = time.time()
     env = make(N)

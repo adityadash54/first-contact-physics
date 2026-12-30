@@ -6,7 +6,7 @@ import torch
 
 from first_contact.ppo import Agent
 from common import OUT, save
-from rl_common import HARD, TEST, ForceController, evaluate, make, summary
+from rl_common import HARD, ROUND, TEST, ForceController, evaluate, make, summary
 
 
 def load(seed):
@@ -18,7 +18,12 @@ if __name__ == "__main__":
     who = {"classical": ForceController(**json.loads((OUT / "baseline.json").read_text())["params"])}
     who |= {f"rl_seed{s}": load(s) for s in range(3)}
     out = {}
-    for name, first, hard in (("test", TEST, False), ("harder_than_training", HARD, True)):
+    tests = [("test", TEST, "train"), ("harder_than_training", HARD, "harder")]
+    if ROUND == 2:
+        tests += [("soft_skin_only", TEST, "soft"), ("iso_forearm", TEST, "iso_forearm")]
+        old = Agent(make(1).OBS); old.load_state_dict(torch.load(OUT.parent / "policy_seed0.pt"))
+        who["rl_from_round1"] = old
+    for name, first, hard in tests:
         raw = {k: evaluate(c, first, n, hard) for k, c in who.items()}
         out[name] = {k: summary(r) for k, r in raw.items()}
         base = raw["classical"]

@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 
 import numpy as np
@@ -6,6 +7,8 @@ import numpy as np
 from first_contact.arm import HOME, build_sim
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "results"
+if os.environ.get("ROUND") == "2":
+    OUT = OUT / "round2"
 KP = np.array([400, 400, 300, 120, 60, 60.0])
 KD = np.array([40, 40, 30, 10, 5, 5.0])
 
@@ -31,6 +34,6 @@ class Policy:
 
 
 def save(name, data):
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(exist_ok=True, parents=True)
     (OUT / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
     print(json.dumps(data, indent=2))

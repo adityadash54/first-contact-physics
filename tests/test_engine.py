@@ -102,6 +102,14 @@ def test_soft_contact_rests_at_f_over_k():
     assert c["depth"] == pytest.approx(G / 2000, rel=1e-6)
 
 
+def test_stiffening_skin_rests_where_it_should():
+    s = block(0, 0.5, k=300, d=20)
+    s.set_surface(0, 0.5, 300, 20, 40000)
+    s.step(8000)
+    depth = (-300 + np.sqrt(300**2 + 4 * 40000 * G)) / (2 * 40000)     # solves k x + k2 x^2 = m g
+    assert s.contacts()[0]["depth"] == pytest.approx(depth, rel=1e-6)
+
+
 def test_stiff_contact_is_stable_at_1khz():
     s = block(0, 0.5, k=1e8, d=1e4)
     s.q = [0, 0.3]                # drop from 20 cm
@@ -141,6 +149,26 @@ def test_pressing_arm_is_in_force_balance():
     # torque of f about joint i = axis . ((p - joint origin) x f); joints 1-3 all turn about y here
     contact_tau = [np.cross(p - np.array(sim.point(i, [0, 0, 0])), f)[1] for i in (1, 2, 3)]
     np.testing.assert_allclose(kp[1:4] * (HOME - sim.q)[1:4] + contact_tau, 0, atol=1e-3)
+
+
+def test_solver_is_close_to_converged():
+    """The default iteration cap must give nearly the same contact force as running far longer."""
+    def forces(iterations=None):
+        sim = build_sim()
+        if iterations:
+            sim.iterations = iterations
+        sim.add_plane([0, 0, sim.point(5, TIP)[2] - TIP_RADIUS + 0.01], [0, 0, 1], mu=0.6, k=2e4, d=200)
+        for i in range(6):
+            sim.set_link(i, friction=0.5)
+        out, zero = [], np.zeros(6)
+        for k in range(1000):
+            goal = HOME + np.array([0.1 * np.sin(k / 200), 0, 0, 0, 0, 0])
+            sim.command(goal, zero, np.full(6, 300.0), np.full(6, 30.0), sim.inverse_dynamics(zero, zero))
+            out.append(sim.contacts()[0]["force"] if sim.contacts() else [0, 0, 0])
+        return np.array(out)
+    exact = forces(5000)
+    rms = lambda a: np.sqrt(np.mean((a - exact) ** 2))
+    assert rms(forces()) < 0.02 and rms(forces(1)) > 0.05     # N
 
 
 def test_rejects_bad_input():

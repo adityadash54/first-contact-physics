@@ -6,14 +6,15 @@ A real-time physics engine for a robot arm, written from scratch in C++ and Pyth
 
 ![The RL policy holding its target force](results/rl_demo.gif)
 
-*The trained policy on a scenario it never saw in training. It is not told how stiff the forearm is or how it moves.*
+*The round 1 policy on a scenario it never saw in training. It is not told how stiff the forearm is or how it moves.*
 
-| 2000 unseen scenarios | Pass | Force error | Went over 25 N |
-|---|---|---|---|
-| Tuned classical controller | 99.5% | 0.72 N | 4 |
-| RL policy, 3 training seeds | 98.8 to 99.5% | 0.24 to 0.25 N | 8 to 22 |
+**What I found**
 
-The policy is about three times more accurate, but not safer. [More below](#reinforcement-learning), and see [Limits](#limits): no physical robot was used.
+1. **Breaking the force limit is an approach problem, not a control problem.** In the main tests, every break by an RL policy came within 40 ms of first touch, mostly too soon for a controller that decides every 20 ms. With the same speed cap, RL and the classical controller break the limit equally often.
+2. **My first training range was wrong.** I had assumed skin up to 10 N/mm. The robot-safety specification ISO/TS 15066 lists 40 N/mm for a forearm. Even behind the safety layer, the first policy passed only 32% of trials there. After retraining on a wider range it passed about 89%.
+3. **The policies survive a change of physics engine.** With MuJoCo doing all the physics, contact included, the results barely move.
+
+No physical robot was used. See [Limits](#limits).
 
 **Why "physics"?** Each millisecond the engine computes the arm's mass matrix, gravity and Coriolis torques, solves for contact and friction, and moves the arm. It has no physics dependencies. MuJoCo is used only to check it, to stand in for a physical robot, and to draw the pictures.
 
@@ -28,7 +29,9 @@ The policy is about three times more accurate, but not safer. [More below](#rein
 | One `command(q, v, kp, kd, ff)` call that drives either the simulator or the stand-in robot | `first_contact/robot.py` |
 | Fitting masses, payload, damping and friction from logged motion | `first_contact/sysid.py` |
 | Keeping the simulation in step with late measurements | `first_contact/twin.py` |
-| RL task (batched C++, plus a Gymnasium wrapper) | `src/env.hpp`, `first_contact/gym_env.py` |
+| Skin that stiffens as you press, and a tool to fit it from a home press test | `src/engine.hpp`, `first_contact/skin.py` |
+| The same task with MuJoCo doing all the physics | `first_contact/mujoco_press.py` |
+| RL task and safety layer (batched C++, plus a Gymnasium wrapper) | `src/env.hpp`, `first_contact/gym_env.py` |
 | PPO trainer in PyTorch | `first_contact/ppo.py` |
 
 ## Run it
@@ -41,14 +44,17 @@ pytest
 python experiments/1_realtime.py      # also 2_gap, 3_twin, 4_policy_tests
 python experiments/5_demo.py --live   # opens a window; on macOS use mjpython instead of python
 python experiments/8_compare.py       # tests the saved RL policies; 6 and 7 redo the tuning and training
-python experiments/9_rl_demo.py       # draws the GIF above
+python experiments/9_second_engine.py # the same policies with MuJoCo doing the physics
+ROUND=2 python experiments/8_compare.py   # wider skin range plus safety layer (also 6, 7, 9)
+python experiments/11_rl_demo.py       # draws the GIF above
 ```
 
 ## Checks
 
 - Mass matrix and gravity/Coriolis torques match MuJoCo to 1e-9 in 200 random states.
 - A 2-second torque-driven motion matches MuJoCo to 1e-9 rad (no contact).
-- Contact is checked against exact answers: sticking below the friction angle, sliding acceleration, resting depth = force / stiffness, and joint-torque balance while pressing.
+- Contact is checked against exact answers: sticking below the friction angle, sliding acceleration, resting depth for plain and stiffening skin, and joint-torque balance while pressing.
+- The same policy pressing in both engines gives contact forces that differ by 0.18 N RMS (median of 200 scenarios, round 1) and 0.39 N (round 2, stiffer skin).
 
 ## Results
 
@@ -82,11 +88,11 @@ Measured on a shared 2-core cloud machine with an ordinary (not real-time) kerne
 
 Throughput is about 400 times real time on 2 CPU cores.
 
-## Reinforcement learning
+## Reinforcement learning, round 1
 
-**Task.** Hold a target force of 6 to 14 N on a soft forearm that sways up to 1 cm. Every 20 ms the policy sets how fast the tool target moves up or down. It sees noisy, delayed force, tool speed, target offset and its own last action, over the last 5 readings. It never sees the stiffness (500 to 10,000 N/m), payload, friction, damping or delay, which change every episode.
+**Task.** Hold a target force of 6 to 14 N on a soft forearm that sways up to 1 cm, because a person's arm is never perfectly still. A fixed target could be met by stopping at the right depth; a moving one needs real force control. Every 20 ms the policy sets how fast the tool target moves up or down. It sees noisy, delayed force, tool speed, target offset and its own last action, over the last 5 readings. It never sees the stiffness (500 to 10,000 N/m), payload, friction, damping or delay, which change every episode.
 
-**Opponent.** A classical force controller with the same inputs, actions and reward, tuned over 248 settings.
+**Opponent.** A classical force controller (proportional, integral and trend terms) with the same inputs, actions and reward, tuned over 174 settings. It also keeps a running sum of the error, which the policy does not have.
 
 **Training.** PPO, 3 random seeds, 3.8 million decisions each, about 7.5 minutes per seed on 2 CPU cores.
 
@@ -94,28 +100,58 @@ Throughput is about 400 times real time on 2 CPU cores.
 
 | | Pass | Force error | Went over 25 N |
 |---|---|---|---|
-| Classical | 99.5% | 0.72 N | 4 |
+| Classical | 98.4% | 0.46 N | 6 |
 | RL, 3 seeds | 98.8 to 99.5% | 0.24 to 0.25 N | 8 to 22 |
 
 2000 scenarios harder than training (stiffness 250 to 25,000 N/m, more and faster sway, delay up to 40 ms):
 
 | | Pass | Force error | Went over 25 N |
 |---|---|---|---|
-| Classical | 66.5% | 2.17 N | 310 |
+| Classical | 69.1% | 2.00 N | 338 |
 | RL, 3 seeds | 73.4 to 74.7% | 1.60 to 1.70 N | 336 to 386 |
 
-**Reading it.** RL holds the force about three times more accurately. It is not safer: it goes over the limit more often than the classical controller, in the first table always within 40 ms of first touch and on surfaces stiffer than 7,500 N/m. A real system touching people would need a separate hard limit on speed and force.
+**Reading it.** RL holds the force with about half the error. The lead shrinks to 15 to 20% on the harder scenarios. It is not safer: in the first table it goes over the limit more often than the classical controller, in the first table always within 40 ms of first touch and on surfaces stiffer than 7,500 N/m. A real system touching people would need a separate hard limit on speed and force.
 
 **A reward mistake worth keeping.** The first reward charged only 1 point for going over 25 N. PPO learned to rush in at full speed and pay the fine (38 to 41 of 2000 over the limit), and the tuned classical controller did the same (43). The reward now charges for force from 18 N upward, and both sides were retuned and tested on new scenarios. The first results are in `results/first_reward/`.
+
+**A weak opponent worth admitting.** My first classical controller had no integral term, so it lagged behind the moving arm (0.72 N error) and made RL look three times better. Adding the term cut its error to 0.46 N. The old comparison is in `results/no_integral_term/`.
+
+## Round 2: stiffer skin and a safety layer
+
+**Changes.** Skin from 500 to 60,000 N/m that can get up to three times stiffer over the first centimetre. A safety layer outside the policy caps the approach at 4 cm/s until contact is felt, and backs off above 20 N. Both controllers were retuned or retrained with it, then tested on new scenarios, 2000 per row.
+
+| Test | Controller | Pass | Force error | Over 25 N |
+|---|---|---|---|---|
+| Full skin range | Classical | 92.8% | 0.77 N | 58 |
+| | RL, 3 seeds | 94.2 to 94.4% | 0.61 to 0.64 N | 58 to 60 |
+| Soft skin only | Classical | 94.2% | 0.84 N | 0 |
+| | RL, 3 seeds | 96.2 to 96.7% | 0.64 to 0.67 N | 0 |
+| ISO forearm, 40 N/mm | Classical | 89.0% | 0.67 N | 173 |
+| | RL, 3 seeds | 89.4 to 89.6% | 0.55 to 0.59 N | 178 to 181 |
+| | Round 1 policy | 32.2% | 3.75 N | 633 |
+| Harder than training | Classical | 63.3% | 1.56 N | 369 |
+| | RL, 3 seeds | 70.2 to 72.0% | 1.16 to 1.21 N | 327 to 330 |
+
+**Reading it.** RL still has the lower force error, but its lead is about 18%, not half. Safety is now the same for both, because the safety layer sets it. The price is time: first touch takes 0.84 s instead of 0.40 s. On very stiff skin, 4 cm/s is still too fast for a 25 N limit. (25 N is my own strict choice. ISO/TS 15066 lists 160 N for the forearm.)
+
+**In MuJoCo with contact** (1000 scenarios each):
+
+| | Classical | RL, 3 seeds |
+|---|---|---|
+| Round 1: pass / force error | 99.0% / 0.36 N | 99.1 to 99.4% / 0.21 to 0.22 N |
+| Round 2: pass / force error | 93.4% / 0.70 N | 94.5 to 94.8% / 0.58 to 0.61 N |
 
 ## Limits
 
 - **No physical robot was used.** The "robot" is MuJoCo with hidden parameters, noise and delay. It follows the same rigid-body equations, so a real arm, with flex, backlash, gear friction and heat, would leave a larger gap.
 - The 2 ms delay was known, not estimated.
 - One serial arm of up to 8 joints. Contact is spheres against planes and capsules only.
-- The RL policy was trained and tested in this engine only, not in MuJoCo or on hardware.
+- The policies were tested in two engines, but both use the same spring-and-damper idea of skin. Real skin also creeps, slides and varies from person to person.
+- The forearm follows a fixed path and does not give way when pushed. A real arm would yield and soften the hit.
+- Skin damping (1% of stiffness, in seconds) is a guess.
+- The contact solver stops after 60 iterations, often before full convergence. In a sliding-press test the contact force stayed within 0.02 N RMS of a fully converged run.
 - CPU only. No GPU, ROS 2, neural dynamics or rendering of its own.
-- Contact stiffness is not fitted, and contact behaviour is not compared with MuJoCo or real data.
+- Skin values come from published ranges and the ISO table, not from my own measurements yet. `data/press_template.csv` is where those go.
 
 ## Licence
 

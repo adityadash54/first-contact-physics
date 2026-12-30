@@ -13,6 +13,9 @@ struct TaskRange {                 // limits for the random scenarios
     double log_k_lo = 2.7, log_k_hi = 4.0;     // stiffness 500 to 10,000 N/m
     double sway = 0.01, sway_hz = 0.5;         // forearm moves up to +-1 cm at up to 0.5 Hz
     int delay_ms = 20;                         // force reading delay, up to
+    double cap = 1, retreat = 1e9;             // safety layer: approach speed cap, back-off force (off by default)
+    double stiffen = 0;                        // skin: k2 = stiffness * U(0, stiffen), 1/m
+    double k_lo = 0, k_hi = 0, k2_lo = 0, k2_hi = 0;   // if k_hi > 0: use these measured ranges instead
 };
 
 class PressEnv {
@@ -29,6 +32,7 @@ public:
 
     void reset(uint64_t seed) {
         rng_.seed(seed);
+        std::mt19937_64 skin(seed ^ 0x9e3779b97f4a7c15ULL);   // separate, so older scenarios stay identical
         auto U = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(rng_); };
         sim_ = nominal_; belief_ = nominal_;
         for (Link& l : sim_.links) {
@@ -47,6 +51,12 @@ public:
         Surface s; s.capsule = true; s.radius = r;
         s.a = {tip.x, -0.15, top - r}; s.b = {tip.x, 0.15, top - r};
         s.mu = U(0.2, 0.9); s.k = stiffness; s.d = 0.01 * stiffness;
+        if (range_.stiffen > 0) s.k2 = stiffness * std::uniform_real_distribution<double>(0, range_.stiffen)(skin);
+        if (range_.k_hi > 0) {
+            stiffness = s.k = std::uniform_real_distribution<double>(range_.k_lo, range_.k_hi)(skin);
+            s.k2 = std::uniform_real_distribution<double>(range_.k2_lo, range_.k2_hi)(skin);
+            s.d = 0.01 * s.k;
+        }
         sim_.surfaces = {s};
         sway_ = U(0, range_.sway); omega_ = 2 * M_PI * U(0.1, range_.sway_hz); phase_ = U(0, 2 * M_PI);
         delay_ = std::uniform_int_distribution<int>(0, range_.delay_ms)(rng_);
@@ -60,6 +70,11 @@ public:
 
     void step(double action) {
         double a = std::isfinite(action) ? std::clamp(action, -1.0, 1.0) : 0.0;
+        // Safety layer, outside the policy: slow until contact is felt, back off if the force is too high.
+        double felt = 0;
+        for (int i = 0; i < STACK; i++) felt = std::max(felt, obs[i * FRAME] * 10);
+        if (felt < 1.0) a = std::max(a, -range_.cap);
+        if (obs[OBS - FRAME] * 10 > range_.retreat) a = 1.0;
         double sum = 0, top = 0;
         for (int k = 0; k < SUB; k++) {
             sim_.surfaces[0].vel = {0, 0, sway_ * omega_ * std::cos(omega_ * sim_.time + phase_)};
@@ -82,6 +97,10 @@ public:
     }
 
     const Sim& sim() const { return sim_; }
+    double sway() const { return sway_; }
+    double omega() const { return omega_; }
+    double phase() const { return phase_; }
+    int delay() const { return delay_; }
 
 private:
     Sim nominal_, sim_, belief_;

@@ -99,6 +99,7 @@ struct Surface {
     double radius = 0;
     double mu = 0.5, k = 1e5, d = 100;
     V3 vel;               // how fast the surface itself is moving
+    double k2 = 0;        // stiffening: force = k * depth + k2 * depth^2 (skin gets harder as you press)
 };
 
 struct Contact { V3 point, normal, force; double depth; int surface, ball; };
@@ -296,8 +297,10 @@ private:
             // but solved implicitly, so a stiff surface does not force a tiny time step.
             Row r;
             r.J = jacobian(link, c.point, c.normal);
-            r.gamma = 1 / (dt * (dt * S.k + S.d));
-            r.bias = -c.depth * S.k / (dt * S.k + S.d) - dot(S.vel, c.normal);
+            // Skin that stiffens is handled by its tangent: force now, plus its slope times the motion.
+            double force = (S.k + S.k2 * c.depth) * c.depth, slope = S.k + 2 * S.k2 * c.depth;
+            r.gamma = 1 / (dt * (dt * slope + S.d));
+            r.bias = -force / (dt * slope + S.d) - dot(S.vel, c.normal);
             r.hi = 1e18;                              // push only, never pull
             int normal = (int)rows_.size();
             rows_.push_back(r);

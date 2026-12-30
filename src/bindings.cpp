@@ -60,7 +60,8 @@ PYBIND11_MODULE(_core, m) {
             d["mass"] = L.mass; d["damping"] = L.damping; d["friction"] = L.friction; d["armature"] = L.armature;
             d["com"] = lst(L.com); d["inertia"] = lst(L.inertia); return d; })
         .def("set_surface_velocity", [](Sim& s, int i, List vel) { s.surfaces.at(i).vel = v3(vel); })
-        .def("set_surface", [](Sim& s, int i, double mu, double k, double d) { auto& S = s.surfaces.at(i); S.mu = mu; S.k = k; S.d = d; })
+        .def("set_surface", [](Sim& s, int i, double mu, double k, double d, double k2) { auto& S = s.surfaces.at(i); S.mu = mu; S.k = k; S.d = d; S.k2 = k2; },
+             py::arg("i"), py::arg("mu"), py::arg("k"), py::arg("d"), py::arg("k2") = 0.0)
         .def("step", [](Sim& s, int k) { for (int i = 0; i < k; i++) s.step(); }, py::arg("k") = 1)
         .def("command", [](Sim& s, List q, List v, List kp, List kd, List ff, int k) {
             Command c{vn(s, q), vn(s, v), vn(s, kp), vn(s, kd), vn(s, ff)};
@@ -69,10 +70,13 @@ PYBIND11_MODULE(_core, m) {
         .def("mass_matrix", [](Sim& s) { s.kinematics(); MatN M = s.mass_matrix(); py::array_t<double> a({s.n(), s.n()});
             for (int i = 0; i < s.n(); i++) for (int j = 0; j < s.n(); j++) a.mutable_at(i, j) = M[i][j]; return a; })
         .def("inverse_dynamics", [](Sim& s, List qd, List qdd) { s.kinematics(); return arr(s, s.inverse_dynamics(vn(s, qd), vn(s, qdd))); })
+        .def("tool_velocity", [](Sim& s, List want) { s.kinematics(); int l = s.balls.at(0).link;
+            return arr(s, tool_velocity(s, l, s.world(l, s.balls[0].pos), v3(want))); })
         .def("point", [](Sim& s, int link, List p) { s.kinematics(); return lst(s.world(link, v3(p))); })
         .def("energy", &Sim::energy)
         .def("surfaces", [](Sim& s) { py::list out; for (auto& S : s.surfaces) { py::dict d; d["capsule"] = S.capsule; d["a"] = lst(S.a);
-            d["b"] = lst(S.b); d["radius"] = S.radius; out.append(d); } return out; })
+            d["b"] = lst(S.b); d["radius"] = S.radius;
+            d["mu"] = S.mu; d["k"] = S.k; d["d"] = S.d; d["k2"] = S.k2; out.append(d); } return out; })
         .def("contacts", [](Sim& s) { py::list out; for (auto& c : s.contacts) { py::dict d; d["point"] = lst(c.point); d["normal"] = lst(c.normal);
             d["force"] = lst(c.force); d["depth"] = c.depth; d["surface"] = c.surface; d["ball"] = c.ball; out.append(d); } return out; })
         .def("run_realtime", [](Sim& s, List q, List kp, List kd, double seconds, double spin_us) {
@@ -88,7 +92,9 @@ PYBIND11_MODULE(_core, m) {
         py::gil_scoped_release nogil; return run_press_batch(robots, belief, kp, kd, speed, travel, seconds, latency, threads); });
     py::class_<TaskRange>(m, "TaskRange").def(py::init<>())
         .def_readwrite("log_k_lo", &TaskRange::log_k_lo).def_readwrite("log_k_hi", &TaskRange::log_k_hi)
-        .def_readwrite("sway", &TaskRange::sway).def_readwrite("sway_hz", &TaskRange::sway_hz).def_readwrite("delay_ms", &TaskRange::delay_ms);
+        .def_readwrite("sway", &TaskRange::sway).def_readwrite("sway_hz", &TaskRange::sway_hz).def_readwrite("delay_ms", &TaskRange::delay_ms)
+        .def_readwrite("stiffen", &TaskRange::stiffen).def_readwrite("cap", &TaskRange::cap).def_readwrite("retreat", &TaskRange::retreat).def_readwrite("k_lo", &TaskRange::k_lo).def_readwrite("k_hi", &TaskRange::k_hi)
+        .def_readwrite("k2_lo", &TaskRange::k2_lo).def_readwrite("k2_hi", &TaskRange::k2_hi);
     using Arr = py::array_t<double, py::array::c_style | py::array::forcecast>;
     auto field = [](VecPressEnv& e, auto get) { py::array_t<double> a(e.envs.size()); for (size_t i = 0; i < e.envs.size(); i++) a.mutable_at(i) = get(e.envs[i]); return a; };
     auto obs = [](VecPressEnv& e) { py::array_t<double> a({(int)e.envs.size(), (int)PressEnv::OBS});
@@ -106,6 +112,8 @@ PYBIND11_MODULE(_core, m) {
         .def_property_readonly("target", [field](VecPressEnv& e) { return field(e, [](PressEnv& x) { return x.target; }); })
         .def_property_readonly("peak", [field](VecPressEnv& e) { return field(e, [](PressEnv& x) { return x.peak; }); })
         .def_property_readonly("stiffness", [field](VecPressEnv& e) { return field(e, [](PressEnv& x) { return x.stiffness; }); })
+        .def("scenario", [](VecPressEnv& e, int i) { auto& x = e.envs.at(i); py::dict d; d["sway"] = x.sway(); d["omega"] = x.omega();
+            d["phase"] = x.phase(); d["delay"] = x.delay(); d["target"] = x.target; return d; })
         .def("sim", [](VecPressEnv& e, int i) { return Sim(e.envs.at(i).sim()); })
         .def_property_readonly_static("OBS", [](py::object) { return (int)PressEnv::OBS; })
         .def_property_readonly_static("HORIZON", [](py::object) { return (int)PressEnv::HORIZON; })

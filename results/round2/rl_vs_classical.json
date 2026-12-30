@@ -1,0 +1,332 @@
+{
+  "scenarios": 2000,
+  "passing": "mean force error under 2 N after 1 s, and never 25 N or more",
+  "test": {
+    "classical": {
+      "pass_pct": 92.8,
+      "pass_95ci": [
+        91.6,
+        93.9
+      ],
+      "mean_force_error_N": 0.77,
+      "over_limit": 58,
+      "p99_peak_N": 31.0,
+      "mean_reward": 0.702,
+      "median_touch_s": 0.84
+    },
+    "rl_seed0": {
+      "pass_pct": 94.2,
+      "pass_95ci": [
+        93.1,
+        95.1
+      ],
+      "mean_force_error_N": 0.64,
+      "over_limit": 59,
+      "p99_peak_N": 31.3,
+      "mean_reward": 0.72,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.128,
+        "+/-",
+        0.01
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 94.4,
+      "pass_95ci": [
+        93.3,
+        95.3
+      ],
+      "mean_force_error_N": 0.61,
+      "over_limit": 60,
+      "p99_peak_N": 31.6,
+      "mean_reward": 0.722,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.152,
+        "+/-",
+        0.01
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 94.2,
+      "pass_95ci": [
+        93.1,
+        95.1
+      ],
+      "mean_force_error_N": 0.63,
+      "over_limit": 58,
+      "p99_peak_N": 31.0,
+      "mean_reward": 0.721,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.14,
+        "+/-",
+        0.01
+      ]
+    },
+    "rl_from_round1": {
+      "pass_pct": 77.0,
+      "pass_95ci": [
+        75.2,
+        78.8
+      ],
+      "mean_force_error_N": 1.53,
+      "over_limit": 179,
+      "p99_peak_N": 31.8,
+      "mean_reward": -0.527,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        0.763,
+        "+/-",
+        0.084
+      ]
+    }
+  },
+  "harder_than_training": {
+    "classical": {
+      "pass_pct": 63.3,
+      "pass_95ci": [
+        61.2,
+        65.4
+      ],
+      "mean_force_error_N": 1.56,
+      "over_limit": 369,
+      "p99_peak_N": 63.6,
+      "mean_reward": 0.319,
+      "median_touch_s": 0.86
+    },
+    "rl_seed0": {
+      "pass_pct": 70.2,
+      "pass_95ci": [
+        68.1,
+        72.1
+      ],
+      "mean_force_error_N": 1.21,
+      "over_limit": 327,
+      "p99_peak_N": 63.6,
+      "mean_reward": 0.528,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.352,
+        "+/-",
+        0.044
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 72.0,
+      "pass_95ci": [
+        69.9,
+        73.9
+      ],
+      "mean_force_error_N": 1.16,
+      "over_limit": 328,
+      "p99_peak_N": 63.6,
+      "mean_reward": 0.53,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.397,
+        "+/-",
+        0.043
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 70.7,
+      "pass_95ci": [
+        68.7,
+        72.7
+      ],
+      "mean_force_error_N": 1.19,
+      "over_limit": 330,
+      "p99_peak_N": 63.6,
+      "mean_reward": 0.525,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.364,
+        "+/-",
+        0.044
+      ]
+    },
+    "rl_from_round1": {
+      "pass_pct": 48.5,
+      "pass_95ci": [
+        46.4,
+        50.7
+      ],
+      "mean_force_error_N": 3.39,
+      "over_limit": 647,
+      "p99_peak_N": 63.6,
+      "mean_reward": -3.505,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        1.827,
+        "+/-",
+        0.117
+      ]
+    }
+  },
+  "soft_skin_only": {
+    "classical": {
+      "pass_pct": 94.2,
+      "pass_95ci": [
+        93.1,
+        95.1
+      ],
+      "mean_force_error_N": 0.84,
+      "over_limit": 0,
+      "p99_peak_N": 16.8,
+      "mean_reward": 0.724,
+      "median_touch_s": 0.84
+    },
+    "rl_seed0": {
+      "pass_pct": 96.4,
+      "pass_95ci": [
+        95.4,
+        97.1
+      ],
+      "mean_force_error_N": 0.67,
+      "over_limit": 0,
+      "p99_peak_N": 16.3,
+      "mean_reward": 0.741,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.173,
+        "+/-",
+        0.011
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 96.7,
+      "pass_95ci": [
+        95.8,
+        97.4
+      ],
+      "mean_force_error_N": 0.64,
+      "over_limit": 0,
+      "p99_peak_N": 16.5,
+      "mean_reward": 0.744,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.202,
+        "+/-",
+        0.011
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 96.2,
+      "pass_95ci": [
+        95.2,
+        96.9
+      ],
+      "mean_force_error_N": 0.67,
+      "over_limit": 0,
+      "p99_peak_N": 16.8,
+      "mean_reward": 0.741,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.174,
+        "+/-",
+        0.011
+      ]
+    },
+    "rl_from_round1": {
+      "pass_pct": 97.8,
+      "pass_95ci": [
+        97.1,
+        98.4
+      ],
+      "mean_force_error_N": 0.52,
+      "over_limit": 0,
+      "p99_peak_N": 15.6,
+      "mean_reward": 0.753,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.324,
+        "+/-",
+        0.012
+      ]
+    }
+  },
+  "iso_forearm": {
+    "classical": {
+      "pass_pct": 89.0,
+      "pass_95ci": [
+        87.6,
+        90.3
+      ],
+      "mean_force_error_N": 0.67,
+      "over_limit": 173,
+      "p99_peak_N": 31.0,
+      "mean_reward": 0.652,
+      "median_touch_s": 0.84
+    },
+    "rl_seed0": {
+      "pass_pct": 89.4,
+      "pass_95ci": [
+        88.0,
+        90.7
+      ],
+      "mean_force_error_N": 0.59,
+      "over_limit": 178,
+      "p99_peak_N": 31.4,
+      "mean_reward": 0.668,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.088,
+        "+/-",
+        0.007
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 89.5,
+      "pass_95ci": [
+        88.1,
+        90.8
+      ],
+      "mean_force_error_N": 0.56,
+      "over_limit": 181,
+      "p99_peak_N": 31.9,
+      "mean_reward": 0.669,
+      "median_touch_s": 0.83,
+      "error_change_vs_classical_N": [
+        -0.113,
+        "+/-",
+        0.007
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 89.6,
+      "pass_95ci": [
+        88.2,
+        90.9
+      ],
+      "mean_force_error_N": 0.55,
+      "over_limit": 178,
+      "p99_peak_N": 31.3,
+      "mean_reward": 0.672,
+      "median_touch_s": 0.84,
+      "error_change_vs_classical_N": [
+        -0.126,
+        "+/-",
+        0.007
+      ]
+    },
+    "rl_from_round1": {
+      "pass_pct": 32.2,
+      "pass_95ci": [
+        30.2,
+        34.3
+      ],
+      "mean_force_error_N": 3.75,
+      "over_limit": 633,
+      "p99_peak_N": 32.8,
+      "mean_reward": -3.684,
+      "median_touch_s": 0.83,
+      "error_change_vs_classical_N": [
+        3.071,
+        "+/-",
+        0.103
+      ]
+    }
+  }
+}
