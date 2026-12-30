@@ -1,0 +1,77 @@
+{
+  "mean": {
+    "tip_gap_mm_before": 10.491,
+    "torque_gap_Nm_before": 4.954,
+    "tip_gap_mm_after": 0.955,
+    "torque_gap_Nm_after": 0.211,
+    "tip_gap_mm_after_plus_delay": 0.2,
+    "torque_gap_Nm_after_plus_delay": 0.202
+  },
+  "robots": [
+    {
+      "robot": 0,
+      "tip_gap_mm_before": 12.071,
+      "torque_gap_Nm_before": 5.762,
+      "tip_gap_mm_after": 0.884,
+      "torque_gap_Nm_after": 0.196,
+      "tip_gap_mm_after_plus_delay": 0.166,
+      "torque_gap_Nm_after_plus_delay": 0.193,
+      "payload_true_kg": 0.6,
+      "payload_found_kg": 0.601,
+      "friction_max_error_Nm": 0.02,
+      "damping_max_error": 0.023
+    },
+    {
+      "robot": 1,
+      "tip_gap_mm_before": 9.988,
+      "torque_gap_Nm_before": 4.778,
+      "tip_gap_mm_after": 1.072,
+      "torque_gap_Nm_after": 0.197,
+      "tip_gap_mm_after_plus_delay": 0.191,
+      "torque_gap_Nm_after_plus_delay": 0.186,
+      "payload_true_kg": 0.6,
+      "payload_found_kg": 0.6,
+      "friction_max_error_Nm": 0.013,
+      "damping_max_error": 0.143
+    },
+    {
+      "robot": 2,
+      "tip_gap_mm_before": 9.305,
+      "torque_gap_Nm_before": 4.223,
+      "tip_gap_mm_after": 0.807,
+      "torque_gap_Nm_after": 0.21,
+      "tip_gap_mm_after_plus_delay": 0.144,
+      "torque_gap_Nm_after_plus_delay": 0.194,
+      "payload_true_kg": 0.6,
+      "payload_found_kg": 0.624,
+      "friction_max_error_Nm": 0.014,
+      "damping_max_error": 0.031
+    },
+    {
+      "robot": 3,
+      "tip_gap_mm_before": 9.38,
+      "torque_gap_Nm_before": 4.577,
+      "tip_gap_mm_after": 1.117,
+      "torque_gap_Nm_after": 0.202,
+      "tip_gap_mm_after_plus_delay": 0.2,
+      "torque_gap_Nm_after_plus_delay": 0.194,
+      "payload_true_kg": 0.6,
+      "payload_found_kg": 0.61,
+      "friction_max_error_Nm": 0.014,
+      "damping_max_error": 0.038
+    },
+    {
+      "robot": 4,
+      "tip_gap_mm_before": 11.711,
+      "torque_gap_Nm_before": 5.428,
+      "tip_gap_mm_after": 0.894,
+      "torque_gap_Nm_after": 0.25,
+      "tip_gap_mm_after_plus_delay": 0.297,
+      "torque_gap_Nm_after_plus_delay": 0.244,
+      "payload_true_kg": 0.6,
+      "payload_found_kg": 0.599,
+      "friction_max_error_Nm": 0.029,
+      "damping_max_error": 0.053
+    }
+  ]
+}

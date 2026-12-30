@@ -1,0 +1,17 @@
+{
+  "measurement_hz": 100,
+  "latency_ms": 20,
+  "push_N": 40,
+  "free_running": {
+    "tip_error_mm_rms": 18.79,
+    "tip_error_mm_max": 40.9
+  },
+  "synced_ignoring_delay": {
+    "tip_error_mm_rms": 8.73,
+    "tip_error_mm_max": 18.72
+  },
+  "synced": {
+    "tip_error_mm_rms": 2.57,
+    "tip_error_mm_max": 6.6
+  }
+}

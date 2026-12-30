@@ -1,0 +1,19 @@
+{
+  "params": {
+    "kp": 0.14083992329713627,
+    "kd": 0.010031572458785913,
+    "approach": 1.0,
+    "smooth": 0.10372006581440432
+  },
+  "on_tuning_scenarios": {
+    "pass_pct": 96.9,
+    "pass_95ci": [
+      95.0,
+      98.1
+    ],
+    "mean_force_error_N": 0.66,
+    "over_limit": 13,
+    "p99_peak_N": 26.7,
+    "mean_reward": 0.825
+  }
+}

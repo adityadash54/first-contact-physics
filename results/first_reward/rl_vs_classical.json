@@ -1,0 +1,126 @@
+{
+  "scenarios": 2000,
+  "passing": "mean force error under 2 N after 1 s, and never 25 N or more",
+  "test": {
+    "classical": {
+      "pass_pct": 96.0,
+      "pass_95ci": [
+        95.1,
+        96.8
+      ],
+      "mean_force_error_N": 0.7,
+      "over_limit": 43,
+      "p99_peak_N": 26.7,
+      "mean_reward": 0.819
+    },
+    "rl_seed0": {
+      "pass_pct": 98.0,
+      "pass_95ci": [
+        97.3,
+        98.5
+      ],
+      "mean_force_error_N": 0.24,
+      "over_limit": 38,
+      "p99_peak_N": 26.1,
+      "mean_reward": 0.873,
+      "error_change_vs_classical_N": [
+        -0.464,
+        "+/-",
+        0.031
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 97.9,
+      "pass_95ci": [
+        97.1,
+        98.4
+      ],
+      "mean_force_error_N": 0.24,
+      "over_limit": 41,
+      "p99_peak_N": 26.6,
+      "mean_reward": 0.873,
+      "error_change_vs_classical_N": [
+        -0.464,
+        "+/-",
+        0.031
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 97.9,
+      "pass_95ci": [
+        97.2,
+        98.4
+      ],
+      "mean_force_error_N": 0.24,
+      "over_limit": 40,
+      "p99_peak_N": 26.6,
+      "mean_reward": 0.873,
+      "error_change_vs_classical_N": [
+        -0.462,
+        "+/-",
+        0.031
+      ]
+    }
+  },
+  "harder_than_training": {
+    "classical": {
+      "pass_pct": 63.6,
+      "pass_95ci": [
+        61.5,
+        65.7
+      ],
+      "mean_force_error_N": 2.48,
+      "over_limit": 465,
+      "p99_peak_N": 45.4,
+      "mean_reward": 0.64
+    },
+    "rl_seed0": {
+      "pass_pct": 73.2,
+      "pass_95ci": [
+        71.2,
+        75.1
+      ],
+      "mean_force_error_N": 1.24,
+      "over_limit": 410,
+      "p99_peak_N": 44.9,
+      "mean_reward": 0.769,
+      "error_change_vs_classical_N": [
+        -1.238,
+        "+/-",
+        0.076
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 72.3,
+      "pass_95ci": [
+        70.3,
+        74.2
+      ],
+      "mean_force_error_N": 1.45,
+      "over_limit": 428,
+      "p99_peak_N": 45.4,
+      "mean_reward": 0.748,
+      "error_change_vs_classical_N": [
+        -1.035,
+        "+/-",
+        0.064
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 73.9,
+      "pass_95ci": [
+        71.9,
+        75.8
+      ],
+      "mean_force_error_N": 1.28,
+      "over_limit": 422,
+      "p99_peak_N": 45.4,
+      "mean_reward": 0.765,
+      "error_change_vs_classical_N": [
+        -1.197,
+        "+/-",
+        0.073
+      ]
+    }
+  }
+}

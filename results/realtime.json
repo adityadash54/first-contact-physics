@@ -1,0 +1,21 @@
+{
+  "rate_hz": 1000,
+  "simulated_s": 60.0,
+  "wall_s": 59.999,
+  "steps": 60000,
+  "missed_deadlines": 30,
+  "compute_us": {
+    "median": 11.79,
+    "p99": 18.52,
+    "p99_9": 30.23,
+    "max": 220.32
+  },
+  "start_late_us": {
+    "median": 0.06,
+    "p99": 1.43,
+    "p99_9": 279.92,
+    "max": 7179.8
+  },
+  "in_contact": true,
+  "cpu_cores": 2
+}
