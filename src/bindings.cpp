@@ -94,7 +94,8 @@ PYBIND11_MODULE(_core, m) {
         .def_readwrite("log_k_lo", &TaskRange::log_k_lo).def_readwrite("log_k_hi", &TaskRange::log_k_hi)
         .def_readwrite("sway", &TaskRange::sway).def_readwrite("sway_hz", &TaskRange::sway_hz).def_readwrite("delay_ms", &TaskRange::delay_ms)
         .def_readwrite("stiffen", &TaskRange::stiffen).def_readwrite("cap", &TaskRange::cap).def_readwrite("retreat", &TaskRange::retreat).def_readwrite("k_lo", &TaskRange::k_lo).def_readwrite("k_hi", &TaskRange::k_hi)
-        .def_readwrite("k2_lo", &TaskRange::k2_lo).def_readwrite("k2_hi", &TaskRange::k2_hi);
+        .def_readwrite("k2_lo", &TaskRange::k2_lo).def_readwrite("k2_hi", &TaskRange::k2_hi)
+        .def_readwrite("joint_kp", &TaskRange::joint_kp).def_readwrite("joint_kd", &TaskRange::joint_kd);
     using Arr = py::array_t<double, py::array::c_style | py::array::forcecast>;
     auto field = [](VecPressEnv& e, auto get) { py::array_t<double> a(e.envs.size()); for (size_t i = 0; i < e.envs.size(); i++) a.mutable_at(i) = get(e.envs[i]); return a; };
     auto obs = [](VecPressEnv& e) { py::array_t<double> a({(int)e.envs.size(), (int)PressEnv::OBS});

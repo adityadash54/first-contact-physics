@@ -19,7 +19,7 @@ k = [min(s["k"] * 0.8, s.get("k_90", [1e9])[0]), max(s["k"] * 1.2, s.get("k_90",
 k2 = [min(s["k2"] * 0.8, s.get("k2_90", [1e12])[0]), max(s["k2"] * 1.2, s.get("k2_90", [0, 0])[1])]
 r = rl_common.task()
 r.k_lo, r.k_hi, r.k2_lo, r.k2_hi = k[0], max(k[1], k[0] + 1), k2[0], max(k2[1], k2[0] + 1)
-rl_common.task = lambda name="train": r
+rl_common.task = lambda name="train", gains=None: r
 load_rl = importlib.import_module("8_compare").load
 who = {"classical": ForceController(**json.loads((OUT / "baseline.json").read_text())["params"])}
 who |= {f"rl_seed{i}": load_rl(i) for i in range(3)}

@@ -3,14 +3,17 @@ import gymnasium as gym
 import numpy as np
 
 from . import TaskRange, VecPressEnv
-from .arm import build_sim
+from .arm import JOINT_KD, JOINT_KP, build_sim
 
 
 class ForearmPressEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, task_range=None):
-        self._env = VecPressEnv(build_sim(), 1, task_range or TaskRange())
+        if task_range is None:
+            task_range = TaskRange()
+            task_range.joint_kp, task_range.joint_kd = JOINT_KP, JOINT_KD
+        self._env = VecPressEnv(build_sim(), 1, task_range)
         self.observation_space = gym.spaces.Box(-np.inf, np.inf, (self._env.OBS,), np.float32)
         self.action_space = gym.spaces.Box(-1.0, 1.0, (1,), np.float32)
 

@@ -7,7 +7,7 @@ arm could replace it.
 import mujoco
 import numpy as np
 
-from .arm import HOME, TIP, add_payload, build_mjcf, spec
+from .arm import HOME, N, add_payload, build_mjcf, spec
 
 
 class StandInRobot:
@@ -31,20 +31,20 @@ class StandInRobot:
         mujoco.mj_forward(self.model, self.data)
         self.noise, self.torque_noise, self.rng = noise, torque_noise, rng
         self.queue = [None] * delay_ticks
-        self.tau = np.zeros(6)
+        self.tau = np.zeros(N)
         self.push = np.zeros(3)                   # outside force on the tool, N
 
     @property
     def q(self):
-        return self.data.qpos + self.rng.normal(0, self.noise, 6)
+        return self.data.qpos + self.rng.normal(0, self.noise, N)
 
     @property
     def v(self):
-        return self.data.qvel + self.rng.normal(0, 10 * self.noise, 6)
+        return self.data.qvel + self.rng.normal(0, 10 * self.noise, N)
 
     @property
     def torque(self):
-        return self.tau + self.rng.normal(0, self.torque_noise, 6)
+        return self.tau + self.rng.normal(0, self.torque_noise, N)
 
     @property
     def tip(self):
@@ -54,7 +54,7 @@ class StandInRobot:
         self.queue.append((q, v, kp, kd, ff))
         cmd = self.queue.pop(0)
         if cmd is None:
-            cmd = (HOME, np.zeros(6), kp, kd, ff)
+            cmd = (HOME, np.zeros(N), kp, kd, ff)
         q, v, kp, kd, ff = cmd
         self.tau = np.asarray(ff) + kp * (q - self.q) + kd * (v - self.v)
         self.data.ctrl[:] = self.tau

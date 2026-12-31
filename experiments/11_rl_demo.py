@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from common import OUT
-from first_contact.arm import build_mjcf
+from first_contact.arm import BACKDROP, build_mjcf
 from rl_common import TEST, make
 
 policy = importlib.import_module("8_compare").load(0)
@@ -16,7 +16,7 @@ arm = env.sim(0).surfaces()[0]
 centre = (np.array(arm["a"]) + arm["b"]) / 2
 scene = (f'<body name="forearm" mocap="true"><geom type="capsule" fromto="0 -.15 0 0 .15 0" size="{arm["radius"]}" rgba=".9 .7 .6 1"/></body>'
          '<geom type="plane" size="1 1 .1" rgba=".95 .95 .95 1"/><light pos="0 -1 3" dir="0 .3 -1"/>'
-         f'<camera name="close" pos="{centre[0] - 0.05} -1.15 {centre[2] + 0.22}" xyaxes="1 0 0 0 0.12 1"/>')
+         f'<camera name="close" pos="{centre[0] - 0.05} -1.15 {centre[2] + 0.22}" xyaxes="1 0 0 0 0.12 1"/>' + BACKDROP)
 sky = ('<asset><texture type="skybox" builtin="gradient" rgb1=".75 .83 .92" rgb2=".95 .97 1" width="64" height="64"/></asset><worldbody>')
 model = mujoco.MjModel.from_xml_string(build_mjcf(scene=scene).replace("<worldbody>", sky, 1))
 data, W, H = mujoco.MjData(model), 480, 360

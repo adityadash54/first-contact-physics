@@ -2,14 +2,21 @@
 import numpy as np
 import pytest
 
-from first_contact import Sim, VecPressEnv
+from first_contact import Sim, TaskRange, VecPressEnv, arm
 from first_contact.arm import build_sim
 
 
-def test_same_seed_same_result_whatever_the_thread_count():
+def gains_of(name):
+    r = TaskRange()
+    r.joint_kp, r.joint_kd = arm.get(name)["joint_kp"], arm.get(name)["joint_kd"]
+    return r
+
+
+@pytest.mark.parametrize("name", sorted(arm.ARMS))
+def test_same_seed_same_result_whatever_the_thread_count(name):
     out = []
     for threads in (1, 2, 5):
-        e = VecPressEnv(build_sim(), 7, threads=threads)
+        e = VecPressEnv(build_sim(name=name), 7, gains_of(name), threads=threads)
         e.reset(list(range(7)))
         for k in range(60):
             obs = e.step(np.full(7, -0.5 if k < 30 else 0.2))

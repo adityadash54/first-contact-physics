@@ -3,44 +3,55 @@ import mujoco
 import numpy as np
 import pytest
 
-from first_contact import Sim
-from first_contact.arm import HOME, TIP, TIP_RADIUS, add_payload, build_mjcf, build_sim, spec
+from first_contact import Sim, arm
+from first_contact.arm import add_payload, build_mjcf, build_sim, spec
 
 G = 9.81
+ARMS = sorted(arm.ARMS)
 
 
-def mj(links=None, dt=1e-3):
-    m = mujoco.MjModel.from_xml_string(build_mjcf(links, dt))
+def mj(links=None, dt=1e-3, name=None):
+    m = mujoco.MjModel.from_xml_string(build_mjcf(links, dt, name=name))
     return m, mujoco.MjData(m)
 
 
-def test_mass_matrix_and_bias_match_mujoco():
+@pytest.mark.parametrize("name", ARMS)
+def test_mass_matrix_and_bias_match_mujoco(name):
     rng = np.random.default_rng(0)
-    links = add_payload(spec(), 0.7)
-    sim = build_sim(links)
-    m, d = mj(links)
-    full = np.zeros((6, 6))
+    links = add_payload(spec(name), 0.7)
+    sim = build_sim(links, name=name)
+    m, d = mj(links, name=name)
+    n = len(links)
+    full = np.zeros((n, n))
     for _ in range(200):
-        q, v = rng.uniform(-3, 3, 6), rng.uniform(-3, 3, 6)
+        q, v = rng.uniform(-3, 3, n), rng.uniform(-3, 3, n)
         sim.q, sim.v = q, v
         d.qpos[:], d.qvel[:] = q, v
         mujoco.mj_forward(m, d)
-        for i in range(6):                       # M column by column: M @ e_i
-            e = np.zeros(6); e[i] = 1
+        for i in range(n):                       # M column by column: M @ e_i
+            e = np.zeros(n); e[i] = 1
             mujoco.mj_mulM(m, d, full[i], e)
         np.testing.assert_allclose(sim.mass_matrix(), full, atol=1e-9)
-        np.testing.assert_allclose(sim.inverse_dynamics(v, np.zeros(6)), d.qfrc_bias, atol=1e-9)
+        np.testing.assert_allclose(sim.inverse_dynamics(v, np.zeros(n)), d.qfrc_bias, atol=1e-9)
 
 
-def test_trajectory_matches_mujoco():
-    sim = build_sim()
-    m, d = mj()
-    d.qpos[:] = HOME
+# Torque pattern per arm: sines plus a constant push, sized to each arm's motors.
+DRIVE = {"industrial": (8.0, [.5, .7, .9, 1.1, 1.3, 1.5], [0, 0, 20, 5, 0, 0]),
+         "human": (2.0, [.5, .7, .9, 1.1, 1.3, 1.5, 1.7], [3, 0, 0, 2, 0, 0, 0])}
+
+
+@pytest.mark.parametrize("name", ARMS)
+def test_trajectory_matches_mujoco(name):
+    home = arm.get(name)["home"]
+    amp, freq, push = DRIVE[name]
+    sim = build_sim(name=name)
+    m, d = mj(name=name)
+    d.qpos[:] = home
     for k in range(2000):
-        tau = 8 * np.sin(2 * np.pi * np.array([.5, .7, .9, 1.1, 1.3, 1.5]) * k * 1e-3) + np.array([0, 0, 20, 5, 0, 0])
+        tau = amp * np.sin(2 * np.pi * np.array(freq) * k * 1e-3) + np.array(push, float)
         sim.tau, d.ctrl[:] = tau, tau
         sim.step(); mujoco.mj_step(m, d)
-    assert np.abs(sim.q - HOME).max() > 1         # it really moved
+    assert np.abs(sim.q - home).max() > 1         # it really moved
     assert np.abs(sim.q - d.qpos).max() < 1e-9    # same step equations, two separate implementations
 
 
@@ -135,34 +146,55 @@ def test_joint_limit():
     assert max(qs) < 0.2 + 1e-9 and min(qs) > -0.2 - 1e-9
 
 
-def test_pressing_arm_is_in_force_balance():
+def point_jacobian(sim, link, p):
+    """d(world position of the material point at p)/dq, by central differences on a copy of sim."""
+    probe = sim.copy()
+    o = np.array(probe.point(link, [0, 0, 0]))
+    R = np.column_stack([np.array(probe.point(link, e.tolist())) - o for e in np.eye(3)])
+    local = (R.T @ (np.asarray(p) - o)).tolist()
+    q0, eps = np.array(probe.q), 1e-6
+    J = np.zeros((3, len(q0)))
+    for j in range(len(q0)):
+        dq = np.zeros(len(q0)); dq[j] = eps
+        probe.q = q0 + dq; plus = np.array(probe.point(link, local))
+        probe.q = q0 - dq; minus = np.array(probe.point(link, local))
+        J[:, j] = (plus - minus) / (2 * eps)
+    return J
+
+
+@pytest.mark.parametrize("name", ARMS)
+def test_pressing_arm_is_in_force_balance(name):
     """At rest, motor torque beyond gravity must equal the torque the contact force puts on each joint."""
-    sim = build_sim()
-    tip = np.array(sim.point(5, TIP))
-    sim.add_plane([0, 0, tip[2] - TIP_RADIUS + 0.02], [0, 0, 1], mu=0.8, k=2e4, d=200)  # 2 cm too high
-    kp, zero = np.full(6, 300.0), np.zeros(6)
+    a = arm.get(name)
+    sim, home, last = build_sim(name=name), a["home"], len(a["links"]) - 1
+    tip = np.array(sim.point(last, a["tip"]))
+    sim.add_plane([0, 0, tip[2] - a["tip_radius"] + 0.02], [0, 0, 1], mu=0.8, k=2e4, d=200)  # 2 cm too high
+    n = len(home)
+    kp, zero = np.full(n, 300.0), np.zeros(n)
     for _ in range(5000):
-        sim.command(HOME, zero, kp, np.full(6, 30.0), sim.inverse_dynamics(zero, zero))
+        sim.command(home, zero, kp, np.full(n, 30.0), sim.inverse_dynamics(zero, zero))
     contact = sim.contacts()[0]
     f, p = np.array(contact["force"]), np.array(contact["point"])
     assert f[2] > 10
-    # torque of f about joint i = axis . ((p - joint origin) x f); joints 1-3 all turn about y here
-    contact_tau = [np.cross(p - np.array(sim.point(i, [0, 0, 0])), f)[1] for i in (1, 2, 3)]
-    np.testing.assert_allclose(kp[1:4] * (HOME - sim.q)[1:4] + contact_tau, 0, atol=1e-3)
+    contact_tau = point_jacobian(sim, last, p).T @ f          # J^T f: the contact force seen at every joint
+    gravity, limit = sim.inverse_dynamics(zero, zero), np.array([l["tau_max"] for l in a["links"]])
+    motor = np.clip(gravity + kp * (home - sim.q), -limit, limit) - gravity     # motors saturate at tau_max
+    np.testing.assert_allclose(motor + contact_tau, 0, atol=1e-3)
 
 
 def test_solver_is_close_to_converged():
     """The default iteration cap must give nearly the same contact force as running far longer."""
     def forces(iterations=None):
-        sim = build_sim()
+        a = arm.get("industrial")                # thresholds below were measured on this arm
+        sim = build_sim(name="industrial")
         if iterations:
             sim.iterations = iterations
-        sim.add_plane([0, 0, sim.point(5, TIP)[2] - TIP_RADIUS + 0.01], [0, 0, 1], mu=0.6, k=2e4, d=200)
+        sim.add_plane([0, 0, sim.point(5, a["tip"])[2] - a["tip_radius"] + 0.01], [0, 0, 1], mu=0.6, k=2e4, d=200)
         for i in range(6):
             sim.set_link(i, friction=0.5)
         out, zero = [], np.zeros(6)
         for k in range(1000):
-            goal = HOME + np.array([0.1 * np.sin(k / 200), 0, 0, 0, 0, 0])
+            goal = a["home"] + np.array([0.1 * np.sin(k / 200), 0, 0, 0, 0, 0])
             sim.command(goal, zero, np.full(6, 300.0), np.full(6, 30.0), sim.inverse_dynamics(zero, zero))
             out.append(sim.contacts()[0]["force"] if sim.contacts() else [0, 0, 0])
         return np.array(out)

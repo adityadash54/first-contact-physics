@@ -9,20 +9,20 @@ import time
 import mujoco
 import numpy as np
 
-from first_contact.arm import HOME, TIP, TIP_RADIUS, build_mjcf, build_sim
+from first_contact.arm import BACKDROP, CAMERA, HOME, JOINT_KD, JOINT_KP, LAST, N, TIP, TIP_RADIUS, build_mjcf, build_sim
 from common import OUT
 
 sim, belief = build_sim(), build_sim()
-tip = np.array(sim.point(5, TIP))
+tip = np.array(sim.point(LAST, TIP))
 top = tip[2] - TIP_RADIUS - 0.05
 sim.add_capsule([tip[0], -0.15, top - 0.04], [tip[0], 0.15, top - 0.04], 0.04, mu=0.6, k=1500, d=15)
 scene = (f'<geom type="capsule" fromto="{tip[0]} -0.15 {top-.04} {tip[0]} 0.15 {top-.04}" size="0.04" rgba=".9 .7 .6 1"/>'
          '<geom type="plane" size="1 1 .1" rgba=".95 .95 .95 1"/><light pos="0 -1 3" dir="0 .3 -1"/>'
-         '<camera name="side" pos="0.55 -1.75 0.75" xyaxes="1 0 0 0 0.15 1"/>')
+         + CAMERA + BACKDROP)
 sky = '<asset><texture type="skybox" builtin="gradient" rgb1=".75 .83 .92" rgb2=".95 .97 1" width="64" height="64"/></asset><worldbody>'
 model = mujoco.MjModel.from_xml_string(build_mjcf(scene=scene).replace("<worldbody>", sky, 1))
 data = mujoco.MjData(model)
-qref, KP, KD = HOME.copy(), np.full(6, 200.0), np.full(6, 35.0)
+qref, KP, KD = HOME.copy(), np.full(N, JOINT_KP), np.full(N, JOINT_KD)
 
 
 def tick(k):
@@ -33,14 +33,14 @@ def tick(k):
         qref = HOME.copy()
     vel = np.array([0, 0, -0.08]) if t < 1 else np.array([0, 0.05, 0]) if t < 2.5 else np.array([0, -0.05, 0.053])
     belief.q = qref
-    p, eps, J = np.array(belief.point(5, TIP)), 1e-5, np.zeros((3, 6))
-    for i in range(6):
+    p, eps, J = np.array(belief.point(LAST, TIP)), 1e-5, np.zeros((3, N))
+    for i in range(N):
         q = qref.copy(); q[i] += eps; belief.q = q
-        J[:, i] = (np.array(belief.point(5, TIP)) - p) / eps
+        J[:, i] = (np.array(belief.point(LAST, TIP)) - p) / eps
     v = J.T @ np.linalg.solve(J @ J.T + 1e-4 * np.eye(3), vel)
     qref = qref + 1e-3 * v
     belief.q = sim.q
-    sim.command(qref, v, KP, KD, belief.inverse_dynamics(np.zeros(6), np.zeros(6)))
+    sim.command(qref, v, KP, KD, belief.inverse_dynamics(np.zeros(N), np.zeros(N)))
     data.qpos[:] = sim.q
     return sum(float(np.dot(c["force"], c["normal"])) for c in sim.contacts())
 

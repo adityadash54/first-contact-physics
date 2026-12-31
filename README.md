@@ -33,6 +33,7 @@ No physical robot was used. See [Limits](#limits).
 | The same task with MuJoCo doing all the physics | `first_contact/mujoco_press.py` |
 | RL task and safety layer (batched C++, plus a Gymnasium wrapper) | `src/env.hpp`, `first_contact/gym_env.py` |
 | PPO trainer in PyTorch | `first_contact/ppo.py` |
+| Two arms to choose from: an industrial 6-joint arm and a human-like 7-joint arm | `first_contact/arm.py` |
 
 ## Run it
 
@@ -47,6 +48,8 @@ python experiments/8_compare.py       # tests the saved RL policies; 6 and 7 red
 python experiments/9_second_engine.py # the same policies with MuJoCo doing the physics
 ROUND=2 python experiments/8_compare.py   # wider skin range plus safety layer (also 6, 7, 9)
 python experiments/11_rl_demo.py       # draws the GIF above
+ARM=human python experiments/8_compare.py # any experiment on the human-like arm (results/human/)
+bash experiments/run_human.sh             # everything for the human-like arm, about 2 hours
 ```
 
 ## Checks
@@ -141,11 +144,34 @@ Throughput is about 400 times real time on 2 CPU cores.
 | Round 1: pass / force error | 99.0% / 0.36 N | 99.1 to 99.4% / 0.21 to 0.22 N |
 | Round 2: pass / force error | 93.4% / 0.70 N | 94.5 to 94.8% / 0.58 to 0.61 N |
 
+## A human-like arm
+
+Everything above uses an industrial-style arm: a base twist and three parallel pitch joints on a pedestal, 15 kg. A second arm is laid out like a human arm, so the same questions can be asked of a robot built more like a person. Pick it with `ARM=human`; results go to `results/human/`.
+
+| | Industrial (default) | Human-like |
+|---|---|---|
+| Joints | 6 | 7 |
+| Shoulder | Base twist and a pitch joint, 0.15 m apart | Three joints meeting at one point: forward/back, out to the side, upper-arm twist |
+| Elbow, wrist | Elbow, wrist bend, wrist twist, wrist bend | Elbow, forearm twist, wrist up/down, wrist side to side |
+| Segments | 0.42 m, 0.38 m, tool 0.31 m | Upper arm 0.30 m, forearm 0.28 m, hand 0.17 m |
+| Mass | 14.8 kg | 4.65 kg (3.85 kg beyond the shoulder, about a human arm) |
+| Mounting | Pedestal on the floor, reaching up and over | Fixed shoulder 1.35 m up, reaching forward |
+
+**Why 7 joints.** Six are enough to put a tool anywhere in reach at any angle. Like a human arm, the seventh lets the elbow move while the hand stays still.
+
+**Two choices that matter.**
+- **Pose.** With the hand pointing straight down, the wrist sits right above the pad, and friction at the pad wedged the arm: in early tests, steady presses reached about 200 N. The arm now reaches forward with the tool tilted 30°, which avoids that.
+- **Joint gains.** The same joint gains feel different at the tool on arms of different sizes. The human arm's gains (225/37 N m/rad) make its tool as stiff vertically as the industrial arm's at 200/35. `experiments/12_joint_gains.py` repeats the comparison with 200/35 and with a much softer 90/24.
+
+**Transfer.** The policy sees only force, tool speed and its own actions, never joint angles, so `8_compare.py` also runs the industrial arm's policy on the human arm unchanged.
+
+**Results.** Not run yet. `experiments/run_human.sh` produces them; this section will get the same tables as above.
+
 ## Limits
 
 - **No physical robot was used.** The "robot" is MuJoCo with hidden parameters, noise and delay. It follows the same rigid-body equations, so a real arm, with flex, backlash, gear friction and heat, would leave a larger gap.
 - The 2 ms delay was known, not estimated.
-- One serial arm of up to 8 joints. Contact is spheres against planes and capsules only.
+- One serial arm of up to 8 joints, bolted to the world. The human-like arm has a fixed shoulder: no torso, balance or hand. Contact is spheres against planes and capsules only.
 - The policies were tested in two engines, but both use the same spring-and-damper idea of skin. Real skin also creeps, slides and varies from person to person.
 - The forearm follows a fixed path and does not give way when pushed. A real arm would yield and soften the hit.
 - Skin damping (1% of stiffness, in seconds) is a guess.

@@ -5,15 +5,15 @@ import time
 import numpy as np
 
 from first_contact import press_batch
-from first_contact.arm import TIP, TIP_RADIUS, add_payload, build_sim, spec
+from first_contact.arm import LAST, PRESS_GAINS, TIP, TIP_RADIUS, add_payload, build_sim, spec
 from common import save
 
 LIMIT = 25.0        # N, chosen for the demo; not a safety standard
 N, SECONDS = 2000, 3.0
 rng = np.random.default_rng(7)
 nominal = build_sim()
-z = nominal.point(5, TIP)[2] - TIP_RADIUS
-x = nominal.point(5, TIP)[0]
+z = nominal.point(LAST, TIP)[2] - TIP_RADIUS
+x = nominal.point(LAST, TIP)[0]
 robots, latency, info = [], [], []
 for _ in range(N):
     links = spec()
@@ -34,7 +34,7 @@ def wilson(k, n, z=1.96):
 
 
 out = dict(scenarios=N, force_limit_N=LIMIT, threads=os.cpu_count())
-for name, kp, kd in (("stiff", 600, 60), ("medium", 200, 35), ("soft", 60, 20)):
+for name, kp, kd in PRESS_GAINS:        # joint stiffness, N m/rad: stiff, medium, soft
     t = time.perf_counter()
     res = press_batch(robots, nominal, kp, kd, 0.05, 0.08, SECONDS, latency, os.cpu_count())
     wall = time.perf_counter() - t

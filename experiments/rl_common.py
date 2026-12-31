@@ -3,7 +3,7 @@ import os
 import numpy as np
 
 from first_contact import TaskRange, VecPressEnv
-from first_contact.arm import build_sim
+from first_contact.arm import JOINT_KD, JOINT_KP, build_sim
 
 FRAME = 6
 # Scenario numbers are random seeds. Tuning, training and testing never share one.
@@ -15,9 +15,13 @@ if ROUND == 2:
     TEST, HARD, TRAIN = 8_000_000, 9_000_000, 40_000_000
 
 
-def task(name="train"):
-    """Round 1: skin up to 10,000 N/m, no safety layer. Round 2: see below."""
+def task(name="train", gains=None):
+    """Round 1: skin up to 10,000 N/m, no safety layer. Round 2: see below.
+
+    gains: low-level joint (kp, kd); default is the arm's own (arm.JOINT_KP, arm.JOINT_KD).
+    """
     r = TaskRange()
+    r.joint_kp, r.joint_kd = gains or (JOINT_KP, JOINT_KD)
     if ROUND == 1:
         if name == "harder":           # outside what anything was tuned or trained on
             r.log_k_lo, r.log_k_hi, r.sway, r.sway_hz, r.delay_ms = 2.4, 4.4, 0.015, 0.8, 40
@@ -34,8 +38,8 @@ def task(name="train"):
     return r
 
 
-def make(n, name="train"):
-    return VecPressEnv(build_sim(), n, task(name), os.cpu_count())
+def make(n, name="train", gains=None):
+    return VecPressEnv(build_sim(), n, task(name, gains), os.cpu_count())
 
 
 class ForceController:
@@ -63,8 +67,8 @@ class ForceController:
         return np.clip(np.where(f.max(1) < 1.0, -self.p["approach"], a), -1, 1)
 
 
-def evaluate(controller, first, n, name="train"):
-    env = make(n, name)
+def evaluate(controller, first, n, name="train", gains=None):
+    env = make(n, name, gains)
     obs = env.reset(list(range(first, first + n)))
     if hasattr(controller, "reset"):
         controller.reset()
@@ -87,3 +91,15 @@ def summary(r):
                 mean_force_error_N=round(float(r["err"].mean()), 2), over_limit=int((r["peak"] >= 25).sum()),
                 p99_peak_N=round(float(np.percentile(r["peak"], 99)), 1), mean_reward=round(float(r["reward"].mean()), 3),
                 median_touch_s=round(float(np.nanmedian(r["touch"])), 2))
+
+
+def tune(gains=None):
+    """Random search for the classical controller's settings, scored by reward on the tuning scenarios."""
+    rng = np.random.default_rng(0)
+    trials = [dict(kp=10 ** rng.uniform(-1.7, -0.4), kd=10 ** rng.uniform(-2.5, -0.5), approach=rng.uniform(0.6, 1),
+                   smooth=rng.uniform(0, 0.6), ki=rng.choice([0, 10 ** rng.uniform(-3, -1)])) for _ in range(150)]
+    score = [evaluate(ForceController(**p), TUNE, 96, gains=gains)["reward"].mean() for p in trials]
+    best = [trials[i] for i in np.argsort(score)[::-1][:8]]
+    best += [{k: float(np.clip(v * rng.uniform(0.75, 1.3), 0, 1)) for k, v in best[i % 4].items()} for i in range(16)]
+    score = [evaluate(ForceController(**p), TUNE + 1000, 384, gains=gains)["reward"].mean() for p in best]
+    return {k: float(v) for k, v in best[int(np.argmax(score))].items()}

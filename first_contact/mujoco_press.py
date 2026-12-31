@@ -9,9 +9,9 @@ from collections import deque
 import mujoco
 import numpy as np
 
-from .arm import HOME, TIP, TIP_RADIUS, build_mjcf, build_sim
+from .arm import HOME, JOINT_KD, JOINT_KP, LAST, N, TIP, TIP_RADIUS, build_mjcf, build_sim
 
-KP, KD, MAX_SPEED = np.full(6, 200.0), np.full(6, 35.0), 0.10
+KP, KD, MAX_SPEED = np.full(N, JOINT_KP), np.full(N, JOINT_KD), 0.10
 SUB, IMP = 4, 0.05
 
 
@@ -33,10 +33,10 @@ class MujocoArm:
             on = mujoco.mj_id2name(self.m, mujoco.mjtObj.mjOBJ_GEOM, g) in ("tool", "skin")
             self.m.geom_contype[g] = self.m.geom_conaffinity[g] = int(on)
         self.d = mujoco.MjData(self.m)
-        self.d.qpos[:6] = HOME
+        self.d.qpos[:N] = HOME
         self.g = self.m.geom("skin").id
         # MuJoCo's contact force is (aref - a) / R. Choose aref so that this equals k * depth + d * speed.
-        inv = self.m.body_invweight0[self.m.body("l5").id, 0] + self.m.body_invweight0[self.m.body("forearm").id, 0]
+        inv = self.m.body_invweight0[self.m.body(f"l{LAST}").id, 0] + self.m.body_invweight0[self.m.body("forearm").id, 0]
         self.R = (1 - IMP) / IMP * inv
         self._set_skin(0.0)
         mujoco.mj_forward(self.m, self.d)
@@ -47,17 +47,17 @@ class MujocoArm:
         self.m.geom_solref[self.g] = [-k * IMP * self.R, -self.skin["d"] * IMP * self.R]
 
     @property
-    def q(self): return self.d.qpos[:6].copy()
+    def q(self): return self.d.qpos[:N].copy()
 
     @property
-    def v(self): return self.d.qvel[:6].copy()
+    def v(self): return self.d.qvel[:N].copy()
 
     def step(self, tau):
         self.d.ctrl[:] = tau
         for _ in range(SUB):
             w = self.omega * self.time + self.phase
-            self.d.qpos[6] = self.sway * (np.sin(w) - np.sin(self.phase))
-            self.d.qvel[6] = self.sway * self.omega * np.cos(w)
+            self.d.qpos[N] = self.sway * (np.sin(w) - np.sin(self.phase))
+            self.d.qvel[N] = self.sway * self.omega * np.cos(w)
             self._set_skin(self.depth)
             mujoco.mj_step(self.m, self.d)
             self.time += self.m.opt.timestep
@@ -92,11 +92,11 @@ def run(arm, controller, target, delay, noise=0.3, seed=0, horizon=200, cap=1.0,
     """One episode. Returns the force every millisecond. Mirrors PressEnv in src/env.hpp."""
     rng = np.random.default_rng(seed)
     belief, look = build_sim(), build_sim()
-    zero = np.zeros(6)
+    zero = np.zeros(N)
 
     def tip():
         look.q = arm.q
-        return look.point(5, TIP)[2]
+        return look.point(LAST, TIP)[2]
     qref = arm.q; zref = z0 = tip()
     readings = deque([0.0] * (delay + 1), maxlen=delay + 1)
     obs, last, trace = np.zeros((1, 30)), 0.0, []
@@ -104,8 +104,8 @@ def run(arm, controller, target, delay, noise=0.3, seed=0, horizon=200, cap=1.0,
     def observe():
         look.q = arm.q
         eps, q = 1e-6, arm.q
-        look.q = q + eps * arm.v; up = look.point(5, TIP)[2]
-        look.q = q - eps * arm.v; vz = (up - look.point(5, TIP)[2]) / (2 * eps)
+        look.q = q + eps * arm.v; up = look.point(LAST, TIP)[2]
+        look.q = q - eps * arm.v; vz = (up - look.point(LAST, TIP)[2]) / (2 * eps)
         f = readings[0] + noise * rng.normal()
         obs[0, :-6] = obs[0, 6:].copy()
         obs[0, -6:] = [f / 10, (target - f) / 10, vz / 0.1 + 0.02 * (noise > 0) * rng.normal(), (zref - tip()) / 0.02, last, target / 10]

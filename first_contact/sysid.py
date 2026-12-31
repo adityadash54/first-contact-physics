@@ -8,9 +8,7 @@ combinations the motion cannot reveal (e.g. the mass of the base, which only spi
 import numpy as np
 from scipy.signal import butter, filtfilt
 
-from .arm import add_payload, build_sim, spec
-
-N = 6
+from .arm import N, add_payload, build_sim, spec
 
 
 def _smooth(x, dt, cutoff):
@@ -19,7 +17,7 @@ def _smooth(x, dt, cutoff):
 
 
 def fit(q, tau, dt=1e-3, cutoff=8.0, every=10, min_speed=0.05):
-    """q, tau: logged joint angles and motor torques, shape (T, 6)."""
+    """q, tau: logged joint angles and motor torques, shape (T, N) for an arm with N joints."""
     q = _smooth(q, dt, cutoff)
     v = np.gradient(q, dt, axis=0)
     a = np.gradient(v, dt, axis=0)

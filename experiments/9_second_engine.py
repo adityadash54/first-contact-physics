@@ -10,6 +10,7 @@ import os
 import numpy as np
 
 from common import OUT, save
+from first_contact.arm import N
 from first_contact.mujoco_press import MujocoArm, OwnArm, run
 from rl_common import TEST, ForceController, make, summary, task
 
@@ -30,7 +31,7 @@ def chunk(ids):
     out = []
     for j, i in enumerate(ids):
         c, sim = env.scenario(j), env.sim(j)
-        links, skin = [sim.get_link(k) for k in range(6)], sim.surfaces()[0]
+        links, skin = [sim.get_link(k) for k in range(N)], sim.surfaces()[0]
         go = lambda arm, ctl, noise: run(arm, ctl, c["target"], c["delay"], noise, i, cap=r.cap, retreat=r.retreat)
         mj = lambda: MujocoArm(links, skin, c["sway"], c["omega"], c["phase"])
         row = {}

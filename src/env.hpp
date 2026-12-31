@@ -16,6 +16,7 @@ struct TaskRange {                 // limits for the random scenarios
     double cap = 1, retreat = 1e9;             // safety layer: approach speed cap, back-off force (off by default)
     double stiffen = 0;                        // skin: k2 = stiffness * U(0, stiffen), 1/m
     double k_lo = 0, k_hi = 0, k2_lo = 0, k2_hi = 0;   // if k_hi > 0: use these measured ranges instead
+    double joint_kp = 200, joint_kd = 35;      // low-level joint gains (each arm picks its own, see arm.py)
 };
 
 class PressEnv {
@@ -127,7 +128,7 @@ private:
         zref_ += vz * sim_.dt;
         belief_.q = sim_.q;
         Command c; c.q = qref_; c.v = qd; c.ff = gravity_torque(belief_);
-        for (int i = 0; i < n; i++) { c.kp[i] = 200; c.kd[i] = 35; }
+        for (int i = 0; i < n; i++) { c.kp[i] = range_.joint_kp; c.kd[i] = range_.joint_kd; }
         apply_command(sim_, c);
     }
 

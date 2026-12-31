@@ -1,0 +1,4 @@
+# Round-2 RL policy checkpoints (54 KB each, self-trained, loaded by experiments/8_compare.py)
+fp:3d6d1c91228241c3
+fp:ae7e9aeaef1ab430
+fp:fcf33b4f08d720be

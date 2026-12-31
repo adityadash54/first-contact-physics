@@ -2,21 +2,21 @@
 import numpy as np
 
 from first_contact import sysid
-from first_contact.arm import HOME, TIP, build_sim
+from first_contact.arm import HOME, LAST, N, TIP, build_sim
 from first_contact.robot import StandInRobot
 from common import Policy, save, wave
 
 
 def record(body, seed, seconds, delay=0):
     policy, q, tau, tip = Policy(), [], [], []
-    first = policy(HOME, np.zeros(6))
+    first = policy(HOME, np.zeros(N))
     queue = [first] * delay                       # commands still travelling to the arm
     for k in range(int(seconds * 1000)):
         queue.append(policy(*wave(seed, k * 1e-3)))
         body.command(*queue.pop(0))               # identical call for simulator and robot
         robot = isinstance(body, StandInRobot)
         q.append(body.q); tau.append(body.torque if robot else body.tau)
-        tip.append(body.tip if robot else body.point(5, TIP))
+        tip.append(body.tip if robot else body.point(LAST, TIP))
     return map(np.array, (q, tau, tip))
 
 

@@ -1,7 +1,7 @@
 """Someone pushes the robot. Does the running simulation follow, with late 100 Hz measurements?"""
 import numpy as np
 
-from first_contact.arm import TIP, build_sim
+from first_contact.arm import LAST, TIP, build_sim
 from first_contact.robot import StandInRobot
 from first_contact.twin import Twin
 from common import Policy, save, wave
@@ -21,7 +21,7 @@ def run(gain, latency_aware=True):
         while inbox and inbox[0][0] <= twin.tick - LATENCY:
             tick, q, v = inbox.pop(0)
             twin.measurement(tick if latency_aware else twin.tick, q, v)
-        err.append(1000 * np.linalg.norm(np.array(twin.sim.point(5, TIP)) - robot.tip))
+        err.append(1000 * np.linalg.norm(np.array(twin.sim.point(LAST, TIP)) - robot.tip))
     return np.array(err)
 
 
