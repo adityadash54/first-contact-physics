@@ -113,7 +113,7 @@ Throughput is about 400 times real time on 2 CPU cores.
 | Classical | 69.1% | 2.00 N | 338 |
 | RL, 3 seeds | 73.4 to 74.7% | 1.60 to 1.70 N | 336 to 386 |
 
-**Reading it.** RL holds the force with about half the error. The lead shrinks to 15 to 20% on the harder scenarios. It is not safer: in the first table it goes over the limit more often than the classical controller, in the first table always within 40 ms of first touch and on surfaces stiffer than 7,500 N/m. A real system touching people would need a separate hard limit on speed and force.
+**Reading it.** RL holds the force with about half the error. The lead shrinks to 15 to 20% on the harder scenarios. It is not safer: in the first table it goes over the limit more often than the classical controller, always within 40 ms of first touch and on surfaces stiffer than 7,500 N/m. A real system touching people would need a separate hard limit on speed and force.
 
 **A reward mistake worth keeping.** The first reward charged only 1 point for going over 25 N. PPO learned to rush in at full speed and pay the fine (38 to 41 of 2000 over the limit), and the tuned classical controller did the same (43). The reward now charges for force from 18 N upward, and both sides were retuned and tested on new scenarios. The first results are in `results/first_reward/`.
 
@@ -173,6 +173,8 @@ Everything above uses an industrial-style arm: a base twist and three parallel p
 
 Same scenarios, scoring and number of trials as above, with both controllers tuned or trained from scratch on this arm. Measured on a shared 2-core cloud machine.
 
+**Real time.** One tick takes 11 µs median, but this run was less steady than the industrial one: 361 of 60,000 deadlines were missed (0.6%). Most of that is the operating system waking the thread late (up to 12 ms), but at least one tick took 1.45 ms, over the 1 ms budget. The machine was shared, so the two runs are not a fair speed comparison.
+
 **Closing the gap.** Fitting works as well as on the industrial arm: tool-tip error falls from 10.5 mm to 0.91 mm, and to 0.27 mm with the 2 ms delay added.
 
 **Staying in sync.** This is weaker. The same 40 N push moves this arm further, and allowing for the delay hardly changes the average error, though it lowers the worst case:
@@ -182,6 +184,8 @@ Same scenarios, scoring and number of trials as above, with both controllers tun
 | No correction | 36.7 mm | 86.3 mm |
 | Corrected, delay ignored | 7.5 mm | 30.0 mm |
 | Corrected against the past state | 7.5 mm | 19.6 mm |
+
+Most of the remaining error comes during the push itself. Each reading corrects only half the error, and a light arm moves quickly under a force the simulation knows nothing about. Outside the push, the corrected error is about 2.4 mm.
 
 **Testing a policy.** The constant-speed press passes 46.6%, 100% and 99.4% of 2000 scenarios at 675, 225 and 68 N m/rad.
 
@@ -216,6 +220,7 @@ Same scenarios, scoring and number of trials as above, with both controllers tun
 
 **Reading it.**
 - **The main result repeats.** RL holds the force more closely (about 18% less error in round 2), and both controllers break the force limit about equally often once they share a speed cap.
+- **This arm breaks the force limit far less often.** At the ISO forearm stiffness, 18 to 20 of 2000 trials go over 25 N, against 173 to 181 on the industrial arm. The likely reason is weight: at the tool, this arm feels like 1.0 kg and the industrial arm like 4.8 kg, so it hits more softly at the same speed. Pose and joint gains also differ, so this is an explanation, not a controlled test.
 - **A policy does not simply carry over to another arm.** The round 1 industrial policy passes about 99% on its own arm and 90% here, well below the classical controller. The round 2 policy, trained on a wider range of skin, carries over better, but it is about level with the classical controller at the ISO forearm stiffness and worse than a policy trained on this arm.
 - **Matching the tool's stiffness did not help.** With the classical controller retuned each time, 200/35 did as well as the matched 225/37 (95.4% and 94.8%). The much softer 90/24 passed only 73.0%.
 
@@ -223,7 +228,7 @@ Same scenarios, scoring and number of trials as above, with both controllers tun
 
 - **No physical robot was used.** The "robot" is MuJoCo with hidden parameters, noise and delay. It follows the same rigid-body equations, so a real arm, with flex, backlash, gear friction and heat, would leave a larger gap.
 - The 2 ms delay was known, not estimated.
-- One serial arm of up to 8 joints, bolted to the world. The human-like arm has a fixed shoulder: no torso, balance or hand. Contact is spheres against planes and capsules only.
+- One serial arm of up to 8 joints, bolted to the world. The human-like arm has a fixed shoulder: no torso, balance or hand. (The body and head in the GIF are drawn for scale only.) Contact is spheres against planes and capsules only.
 - The policies were tested in two engines, but both use the same spring-and-damper idea of skin. Real skin also creeps, slides and varies from person to person.
 - The forearm follows a fixed path and does not give way when pushed. A real arm would yield and soften the hit.
 - Skin damping (1% of stiffness, in seconds) is a guess.

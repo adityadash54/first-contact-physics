@@ -4,3 +4,5 @@ build/
 __pycache__/
 .pytest_cache/
 first_contact_guide.md
+first_contact_study_guide.md
+data/press.csv
