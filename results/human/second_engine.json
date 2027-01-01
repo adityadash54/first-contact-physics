@@ -1,0 +1,53 @@
+{
+  "scenarios": 1000,
+  "engine": "MuJoCo with contact, 0.25 ms steps",
+  "controllers": {
+    "classical": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.6,
+        100.0
+      ],
+      "mean_force_error_N": 0.33,
+      "over_limit": 0,
+      "p99_peak_N": 15.8
+    },
+    "rl_seed0": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.6,
+        100.0
+      ],
+      "mean_force_error_N": 0.19,
+      "over_limit": 0,
+      "p99_peak_N": 15.1
+    },
+    "rl_seed1": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.6,
+        100.0
+      ],
+      "mean_force_error_N": 0.19,
+      "over_limit": 0,
+      "p99_peak_N": 15.1
+    },
+    "rl_seed2": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.6,
+        100.0
+      ],
+      "mean_force_error_N": 0.19,
+      "over_limit": 0,
+      "p99_peak_N": 15.1
+    }
+  },
+  "same_policy_both_engines": {
+    "scenarios": 200,
+    "median_force_difference_N": 0.221,
+    "p95_force_difference_N": 0.564,
+    "median_peak_difference_N": 0.3,
+    "p95_peak_difference_N": 2.05
+  }
+}

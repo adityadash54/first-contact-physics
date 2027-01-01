@@ -165,7 +165,59 @@ Everything above uses an industrial-style arm: a base twist and three parallel p
 
 **Transfer.** The policy sees only force, tool speed and its own actions, never joint angles, so `8_compare.py` also runs the industrial arm's policy on the human arm unchanged.
 
-**Results.** Not run yet. `experiments/run_human.sh` produces them; this section will get the same tables as above.
+![The policy trained on the human-like arm](results/human/rl_demo.gif)
+
+*The round 1 policy trained on this arm, on a scenario it never saw in training.*
+
+### Results on the human-like arm
+
+Same scenarios, scoring and number of trials as above, with both controllers tuned or trained from scratch on this arm. Measured on a shared 2-core cloud machine.
+
+**Closing the gap.** Fitting works as well as on the industrial arm: tool-tip error falls from 10.5 mm to 0.91 mm, and to 0.27 mm with the 2 ms delay added.
+
+**Staying in sync.** This is weaker. The same 40 N push moves this arm further, and allowing for the delay hardly changes the average error, though it lowers the worst case:
+
+| Simulation | Tool-tip error (RMS) | Worst |
+|---|---|---|
+| No correction | 36.7 mm | 86.3 mm |
+| Corrected, delay ignored | 7.5 mm | 30.0 mm |
+| Corrected against the past state | 7.5 mm | 19.6 mm |
+
+**Testing a policy.** The constant-speed press passes 46.6%, 100% and 99.4% of 2000 scenarios at 675, 225 and 68 N m/rad.
+
+**RL against the classical controller.** 2000 scenarios per row:
+
+| Test | Controller | Pass | Force error | Over 25 N |
+|---|---|---|---|---|
+| Round 1 | Classical | 99.95% | 0.30 N | 1 |
+| | RL, 3 seeds | 100% | 0.24 N | 0 |
+| | Industrial arm's policy | 89.8% | 0.77 N | 1 |
+| Round 1, harder than training | Classical | 86.6% | 1.17 N | 53 |
+| | RL, 3 seeds | 87.8 to 88.4% | 0.98 to 1.02 N | 50 |
+| | Industrial arm's policy | 75.6% | 1.48 N | 55 |
+| Round 2, full skin range | Classical | 94.8% | 0.71 N | 21 |
+| | RL, 3 seeds | 96.5 to 96.8% | 0.57 to 0.60 N | 22 to 23 |
+| | Industrial arm's policy | 95.9% | 0.67 N | 23 |
+| Round 2, ISO forearm, 40 N/mm | Classical | 93.7% | 0.84 N | 18 |
+| | RL, 3 seeds | 96.9 to 97.0% | 0.63 to 0.65 N | 20 |
+| | Industrial arm's policy | 94.2% | 0.87 N | 20 |
+| Round 2, harder than training | Classical | 77.6% | 1.22 N | 181 |
+| | RL, 3 seeds | 80.8 to 81.8% | 1.04 to 1.08 N | 184 to 186 |
+| | Industrial arm's policy | 78.0% | 1.15 N | 181 |
+
+"Industrial arm's policy" is seed 0 from the matching round, run unchanged.
+
+**In MuJoCo with contact** (1000 scenarios each):
+
+| | Classical | RL, 3 seeds |
+|---|---|---|
+| Round 1: pass / force error | 100% / 0.33 N | 100% / 0.19 N |
+| Round 2: pass / force error | 95.3% / 0.69 N | 97.1 to 97.3% / 0.52 to 0.56 N |
+
+**Reading it.**
+- **The main result repeats.** RL holds the force more closely (about 18% less error in round 2), and both controllers break the force limit about equally often once they share a speed cap.
+- **A policy does not simply carry over to another arm.** The round 1 industrial policy passes about 99% on its own arm and 90% here, well below the classical controller. The round 2 policy, trained on a wider range of skin, carries over better, but it is about level with the classical controller at the ISO forearm stiffness and worse than a policy trained on this arm.
+- **Matching the tool's stiffness did not help.** With the classical controller retuned each time, 200/35 did as well as the matched 225/37 (95.4% and 94.8%). The much softer 90/24 passed only 73.0%.
 
 ## Limits
 

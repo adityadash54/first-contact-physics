@@ -1,0 +1,168 @@
+{
+  "scenarios": 2000,
+  "passing": "mean force error under 2 N after 1 s, and never 25 N or more",
+  "test": {
+    "classical": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.7,
+        100.0
+      ],
+      "mean_force_error_N": 0.3,
+      "over_limit": 1,
+      "p99_peak_N": 17.2,
+      "mean_reward": 0.862,
+      "median_touch_s": 0.34
+    },
+    "rl_seed0": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.8,
+        100.0
+      ],
+      "mean_force_error_N": 0.24,
+      "over_limit": 0,
+      "p99_peak_N": 17.0,
+      "mean_reward": 0.881,
+      "median_touch_s": 0.34,
+      "error_change_vs_classical_N": [
+        -0.065,
+        "+/-",
+        0.005
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.8,
+        100.0
+      ],
+      "mean_force_error_N": 0.24,
+      "over_limit": 0,
+      "p99_peak_N": 17.2,
+      "mean_reward": 0.881,
+      "median_touch_s": 0.34,
+      "error_change_vs_classical_N": [
+        -0.067,
+        "+/-",
+        0.005
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 100.0,
+      "pass_95ci": [
+        99.8,
+        100.0
+      ],
+      "mean_force_error_N": 0.24,
+      "over_limit": 0,
+      "p99_peak_N": 17.1,
+      "mean_reward": 0.881,
+      "median_touch_s": 0.34,
+      "error_change_vs_classical_N": [
+        -0.067,
+        "+/-",
+        0.005
+      ]
+    },
+    "rl_trained_on_industrial": {
+      "pass_pct": 89.8,
+      "pass_95ci": [
+        88.4,
+        91.1
+      ],
+      "mean_force_error_N": 0.77,
+      "over_limit": 1,
+      "p99_peak_N": 21.7,
+      "mean_reward": 0.747,
+      "median_touch_s": 0.38,
+      "error_change_vs_classical_N": [
+        0.464,
+        "+/-",
+        0.037
+      ]
+    }
+  },
+  "harder_than_training": {
+    "classical": {
+      "pass_pct": 86.6,
+      "pass_95ci": [
+        85.0,
+        88.0
+      ],
+      "mean_force_error_N": 1.17,
+      "over_limit": 53,
+      "p99_peak_N": 27.7,
+      "mean_reward": 0.735,
+      "median_touch_s": 0.36
+    },
+    "rl_seed0": {
+      "pass_pct": 87.8,
+      "pass_95ci": [
+        86.3,
+        89.2
+      ],
+      "mean_force_error_N": 1.02,
+      "over_limit": 50,
+      "p99_peak_N": 28.0,
+      "mean_reward": 0.752,
+      "median_touch_s": 0.36,
+      "error_change_vs_classical_N": [
+        -0.152,
+        "+/-",
+        0.029
+      ]
+    },
+    "rl_seed1": {
+      "pass_pct": 88.0,
+      "pass_95ci": [
+        86.6,
+        89.4
+      ],
+      "mean_force_error_N": 1.0,
+      "over_limit": 50,
+      "p99_peak_N": 27.8,
+      "mean_reward": 0.763,
+      "median_touch_s": 0.36,
+      "error_change_vs_classical_N": [
+        -0.171,
+        "+/-",
+        0.028
+      ]
+    },
+    "rl_seed2": {
+      "pass_pct": 88.4,
+      "pass_95ci": [
+        87.0,
+        89.8
+      ],
+      "mean_force_error_N": 0.98,
+      "over_limit": 50,
+      "p99_peak_N": 27.8,
+      "mean_reward": 0.767,
+      "median_touch_s": 0.36,
+      "error_change_vs_classical_N": [
+        -0.193,
+        "+/-",
+        0.027
+      ]
+    },
+    "rl_trained_on_industrial": {
+      "pass_pct": 75.6,
+      "pass_95ci": [
+        73.7,
+        77.5
+      ],
+      "mean_force_error_N": 1.48,
+      "over_limit": 55,
+      "p99_peak_N": 27.1,
+      "mean_reward": 0.396,
+      "median_touch_s": 0.38,
+      "error_change_vs_classical_N": [
+        0.311,
+        "+/-",
+        0.054
+      ]
+    }
+  }
+}

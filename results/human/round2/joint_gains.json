@@ -1,0 +1,144 @@
+{
+  "arm": "human",
+  "round": 2,
+  "default_gains": [
+    225.0,
+    37.0
+  ],
+  "scenarios": 2000,
+  "joint_kp_200_kd_35": {
+    "classical_params": {
+      "kp": 0.09684624533524011,
+      "kd": 0.018359610105740356,
+      "approach": 0.5740455412846691,
+      "smooth": 0.6177052420434828,
+      "ki": 0.0188802235635164
+    },
+    "test": {
+      "pass_pct": 95.4,
+      "pass_95ci": [
+        94.4,
+        96.2
+      ],
+      "mean_force_error_N": 0.67,
+      "over_limit": 21,
+      "p99_peak_N": 25.2,
+      "mean_reward": 0.734,
+      "median_touch_s": 0.84
+    },
+    "harder_than_training": {
+      "pass_pct": 78.1,
+      "pass_95ci": [
+        76.3,
+        79.9
+      ],
+      "mean_force_error_N": 1.2,
+      "over_limit": 184,
+      "p99_peak_N": 46.4,
+      "mean_reward": 0.637,
+      "median_touch_s": 0.86
+    },
+    "iso_forearm": {
+      "pass_pct": 95.2,
+      "pass_95ci": [
+        94.1,
+        96.0
+      ],
+      "mean_force_error_N": 0.73,
+      "over_limit": 16,
+      "p99_peak_N": 24.7,
+      "mean_reward": 0.729,
+      "median_touch_s": 0.84
+    }
+  },
+  "joint_kp_225_kd_37": {
+    "classical_params": {
+      "kp": 0.06826497072340709,
+      "kd": 0.01344392773990392,
+      "approach": 0.9315135982048461,
+      "smooth": 0.3667667521914993,
+      "ki": 0.019835057372714487
+    },
+    "test": {
+      "pass_pct": 94.8,
+      "pass_95ci": [
+        93.7,
+        95.7
+      ],
+      "mean_force_error_N": 0.71,
+      "over_limit": 21,
+      "p99_peak_N": 25.2,
+      "mean_reward": 0.728,
+      "median_touch_s": 0.84
+    },
+    "harder_than_training": {
+      "pass_pct": 77.6,
+      "pass_95ci": [
+        75.7,
+        79.4
+      ],
+      "mean_force_error_N": 1.22,
+      "over_limit": 181,
+      "p99_peak_N": 46.8,
+      "mean_reward": 0.632,
+      "median_touch_s": 0.86
+    },
+    "iso_forearm": {
+      "pass_pct": 93.7,
+      "pass_95ci": [
+        92.5,
+        94.6
+      ],
+      "mean_force_error_N": 0.84,
+      "over_limit": 18,
+      "p99_peak_N": 24.5,
+      "mean_reward": 0.716,
+      "median_touch_s": 0.84
+    }
+  },
+  "joint_kp_90_kd_24": {
+    "classical_params": {
+      "kp": 0.10570388640473416,
+      "kd": 0.008002871341778088,
+      "approach": 0.7213390702538109,
+      "smooth": 0.6522980136575567,
+      "ki": 0.0009555186239629232
+    },
+    "test": {
+      "pass_pct": 73.0,
+      "pass_95ci": [
+        71.0,
+        74.9
+      ],
+      "mean_force_error_N": 1.61,
+      "over_limit": 42,
+      "p99_peak_N": 27.5,
+      "mean_reward": 0.655,
+      "median_touch_s": 0.76
+    },
+    "harder_than_training": {
+      "pass_pct": 55.4,
+      "pass_95ci": [
+        53.2,
+        57.6
+      ],
+      "mean_force_error_N": 1.9,
+      "over_limit": 246,
+      "p99_peak_N": 49.6,
+      "mean_reward": 0.545,
+      "median_touch_s": 0.8
+    },
+    "iso_forearm": {
+      "pass_pct": 74.9,
+      "pass_95ci": [
+        72.9,
+        76.7
+      ],
+      "mean_force_error_N": 1.51,
+      "over_limit": 73,
+      "p99_peak_N": 32.2,
+      "mean_reward": 0.652,
+      "median_touch_s": 0.76
+    }
+  }
+}
